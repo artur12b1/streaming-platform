@@ -1,0 +1,103 @@
+{% extends 'streaming/base.html' %}
+{% block title %}{{ film.tytul }} - StreamHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <!-- PLAKAT -->
+    <div class="col-md-4">
+      {% if film.miniatura %}
+      <img src="{{ film.miniatura.url }}" class="img-fluid rounded" alt="{{ film.tytul }}">
+      {% else %}
+      <div class="bg-secondary rounded d-flex align-items-center justify-content-center"
+           style="height:450px;">
+        <i class="bi bi-film display-1"></i>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- INFO -->
+    <div class="col-md-8">
+      <h1 class="fw-bold">{{ film.tytul }}</h1>
+      <div class="mb-3">
+        {% for kat in film.kategorie.all %}
+        <span class="badge bg-danger">{{ kat.nazwa }}</span>
+        {% endfor %}
+      </div>
+      <p class="text-muted">
+        <i class="bi bi-calendar"></i> {{ film.rok_produkcji }} ·
+        <i class="bi bi-clock"></i> {{ film.czas_trwania }} min
+      </p>
+      <div class="mb-3">
+        <span class="fs-4">⭐ {{ film.srednia_ocena }}/10</span>
+        <small class="text-muted">({{ film.liczba_glosow }} głosów)</small>
+      </div>
+      <p class="lead">{{ film.opis }}</p>
+
+      {% if user.is_authenticated %}
+      <!-- ULUBIONE -->
+      <div class="d-flex gap-2 mb-4">
+        <form method="post" action="{% url 'toggle_ulubione' film.pk %}">
+          {% csrf_token %}
+          <button class="btn {% if is_ulubiony %}btn-danger{% else %}btn-outline-danger{% endif %}">
+            <i class="bi bi-heart{% if is_ulubiony %}-fill{% endif %}"></i>
+            {% if is_ulubiony %}W ulubionych{% else %}Dodaj do ulubionych{% endif %}
+          </button>
+        </form>
+      </div>
+
+      <!-- OCENA -->
+      <div class="card bg-dark mb-4">
+        <div class="card-body">
+          <h5>Twoja ocena {% if user_ocena %}({{ user_ocena.wartosc }}/10){% endif %}</h5>
+          <form method="post" action="{% url 'dodaj_ocene' film.pk %}" class="d-flex gap-2">
+            {% csrf_token %}
+            {{ ocena_form.wartosc }}
+            <button class="btn btn-stream">Oceń</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- KOMENTARZE -->
+  <div class="mt-5">
+    <h3><i class="bi bi-chat-dots"></i> Komentarze ({{ komentarze.count }})</h3>
+
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'dodaj_komentarz' film.pk %}" class="mb-4">
+      {% csrf_token %}
+      {{ komentarz_form.tresc }}
+      <button class="btn btn-stream mt-2">Dodaj komentarz</button>
+    </form>
+    {% else %}
+    <p class="text-muted">
+      <a href="{% url 'login' %}">Zaloguj się</a>, aby dodać komentarz.
+    </p>
+    {% endif %}
+
+    {% for komentarz in komentarze %}
+    <div class="card bg-dark mb-2">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <strong>{{ komentarz.uzytkownik.username }}</strong>
+          <small class="text-muted">{{ komentarz.data_dodania|date:"d.m.Y H:i" }}</small>
+        </div>
+        <p class="mb-1 mt-2">{{ komentarz.tresc }}</p>
+        {% if komentarz.uzytkownik == user %}
+        <form method="post" action="{% url 'usun_komentarz' komentarz.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash"></i> Usuń
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">Brak komentarzy.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

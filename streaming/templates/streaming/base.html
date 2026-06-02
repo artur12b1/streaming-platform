@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StreamHub{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #141414; }
+        .card { transition: transform .2s; }
+        .card:hover { transform: scale(1.03); }
+        .navbar { background-color: #1a1a2e !important; }
+        .btn-stream {
+            background: linear-gradient(135deg, #e50914, #b20710);
+            border: none; color: #fff;
+        }
+        .btn-stream:hover {
+            background: linear-gradient(135deg, #b20710, #e50914);
+            color: #fff;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 3rem 0; margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+        <i class="bi bi-film"></i> StreamHub
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Strona główna</a></li>
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'ulubione' %}"><i class="bi bi-heart"></i> Ulubione</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'historia' %}"><i class="bi bi-clock-history"></i> Historia</a></li>
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav">
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'profil' %}"><i class="bi bi-person"></i> {{ user.username }}</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Wyloguj</a></li>
+        {% else %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Zaloguj</a></li>
+        <li class="nav-item"><a class="nav-link btn btn-stream btn-sm ms-2" href="{% url 'rejestracja' %}">Rejestracja</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="text-center text-muted py-4 mt-5">
+    <p>&copy; 2026 StreamHub</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

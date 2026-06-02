@@ -1,0 +1,102 @@
+{% extends 'streaming/base.html' %}
+{% block title %}StreamHub - Strona główna{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+  <div class="container">
+    <h1 class="display-4 fw-bold">Odkrywaj filmy</h1>
+    <p class="lead text-muted">Tysiące filmów w jednym miejscu</p>
+    <form method="get" class="row g-2 mt-3">
+      <div class="col-md-6">
+        <input type="text" name="q" class="form-control form-control-lg"
+               placeholder="Szukaj po tytule..." value="{{ query }}">
+      </div>
+      <div class="col-md-4">
+        <select name="kategoria" class="form-select form-select-lg">
+          <option value="">Wszystkie kategorie</option>
+          {% for kat in kategorie %}
+          <option value="{{ kat.id }}"
+            {% if wybrana_kategoria == kat.id|stringformat:"d" %}selected{% endif %}>
+            {{ kat.nazwa }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-stream btn-lg w-100">Szukaj</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="container">
+
+  {% if not query and not wybrana_kategoria %}
+  <h2 class="mb-3"><i class="bi bi-stars"></i> Najnowsze</h2>
+  <div class="row row-cols-1 row-cols-md-3 row-cols-lg-6 g-3 mb-5">
+    {% for film in najnowsze %}
+    <div class="col">
+      <a href="{% url 'film_detail' film.pk %}" class="text-decoration-none">
+        <div class="card bg-dark h-100">
+          {% if film.miniatura %}
+          <img src="{{ film.miniatura.url }}" class="card-img-top"
+               alt="{{ film.tytul }}" style="height:250px;object-fit:cover;">
+          {% else %}
+          <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+               style="height:250px;">
+            <i class="bi bi-film fs-1"></i>
+          </div>
+          {% endif %}
+          <div class="card-body p-2">
+            <h6 class="card-title text-white mb-0">{{ film.tytul }}</h6>
+            <small class="text-muted">{{ film.rok_produkcji }} · ⭐ {{ film.srednia_ocena }}/10</small>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h2 class="mb-3">
+    <i class="bi bi-collection-play"></i>
+    {% if query or wybrana_kategoria %}Wyniki wyszukiwania{% else %}Wszystkie filmy{% endif %}
+  </h2>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+    {% for film in filmy %}
+    <div class="col">
+      <a href="{% url 'film_detail' film.pk %}" class="text-decoration-none">
+        <div class="card bg-dark h-100">
+          {% if film.miniatura %}
+          <img src="{{ film.miniatura.url }}" class="card-img-top"
+               alt="{{ film.tytul }}" style="height:300px;object-fit:cover;">
+          {% else %}
+          <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+               style="height:300px;">
+            <i class="bi bi-film fs-1"></i>
+          </div>
+          {% endif %}
+          <div class="card-body">
+            <h5 class="card-title text-white">{{ film.tytul }}</h5>
+            <p class="text-muted mb-1">{{ film.rok_produkcji }} · {{ film.czas_trwania }} min</p>
+            <p class="text-muted small mb-1">
+              {% for kat in film.kategorie.all %}
+              <span class="badge bg-secondary">{{ kat.nazwa }}</span>
+              {% endfor %}
+            </p>
+            <p class="mb-0">⭐ {{ film.srednia_ocena }}/10
+              <small class="text-muted">({{ film.liczba_glosow }} głosów)</small>
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <p class="text-muted text-center">Nie znaleziono filmów.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
